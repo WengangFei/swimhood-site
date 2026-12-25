@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Swimhood</title>
+<script>
+// Supabase adds login details to the address. This page doesn't need them, so they are
+// removed right away, before anything else loads. Only the result is kept for a reload.
+(function () {
+  var hash = new URLSearchParams(location.hash.slice(1));
+  var query = new URLSearchParams(location.search);
+  var has = function (k) { return hash.has(k) || query.has(k); };
+  var result = has("error") || has("error_code") ? "failed"
+    : has("access_token") || has("code") ? "confirmed"
+    : (history.state && history.state.result) || "welcome";
+  history.replaceState({ result: result }, "", location.pathname);
+  var hour = new Date().getHours();
+  var time = hour >= 8 && hour < 17 ? "day"
+    : (hour >= 6 && hour < 8) || (hour >= 17 && hour < 20) ? "evening" : "night";
+  document.documentElement.className = result + " " + time;
+})();
+</script>
+<style>
+:root{--top:#2468B4;--bottom:#8CC4EE;--sun:#FFD75E;--back:#4FA3E0;--front:#1B62B8;--skin:#E8B48C;--s:1.9}
+.evening{--top:#4A3069;--bottom:#F2A36B;--sun:#FFC766;--back:#8A5C93;--front:#43356F}
+.night{--top:#0A1730;--bottom:#24487D;--sun:#EEF2FB;--back:#2C5A93;--front:#123158}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;color:#16202c;background:var(--front);font:18px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+.page{position:relative;min-height:100%;display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(var(--top),var(--bottom) 74%)}
+.name{position:relative;z-index:2;margin:0;padding:24px 24px 0;color:#fff;font-size:22px;font-weight:800}
+
+/* sky */
+.sun{position:absolute;right:8%;top:22px;width:40px;height:40px;border-radius:50%;background:var(--sun);animation:glow 4s ease-in-out infinite alternate}
+.night .sun{box-shadow:0 0 0 12px rgba(238,242,251,.12)}
+.star{display:none;position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;animation:twinkle 2.6s ease-in-out infinite alternate}
+.night .star{display:block}
+
+/* card */
+main{position:relative;z-index:2;flex:1 0 auto;display:flex;align-items:center;justify-content:center;padding:26px 20px 14px}
+.card{width:100%;max-width:440px;padding:28px 24px 24px;border-radius:24px;background:#fff;text-align:center;animation:rise .7s cubic-bezier(.2,.8,.3,1)}
+h1{margin:18px 0 8px;font-size:29px;line-height:1.2;letter-spacing:-.4px;text-wrap:balance}
+.card p{margin:0 0 12px;color:#45566a;text-wrap:pretty}
+.button{display:none;margin-top:20px;padding:15px 22px;border-radius:14px;background:#1B62B8;color:#fff;font-weight:700;text-decoration:none}
+.ios .button{display:block}
+.button:active{opacity:.85}
+.button:focus-visible{outline:3px solid #FFD166;outline-offset:3px}
+.help{font-size:15px}.card .help{margin:18px 0 0}.help a{color:#0d5fc4}
+.only-confirmed,.only-failed,.only-welcome{display:none}
+.confirmed .only-confirmed,.failed .only-failed,.welcome .only-welcome{display:block}
+.tick{width:76px;height:76px}
+.tick circle{fill:#1E8E5A}.failed .tick circle{fill:#B8651B}.welcome .tick circle{fill:#1B62B8}
+.tick path{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;animation:draw .6s .45s ease-out backwards}
+.tick{animation:pop .5s .1s cubic-bezier(.3,1.6,.5,1) backwards}
+
+/* water: sizes are the app's, made larger with --s */
+.sea{position:relative;flex:none;height:calc(88px*var(--s))}
+.waves{position:absolute;left:calc(var(--h)*-1);right:calc(var(--h)*-1);top:var(--y);bottom:0;animation:roll var(--t) linear infinite}
+.waves::before{content:"";position:absolute;inset:0 0 auto;height:calc(var(--h)*.3);background:radial-gradient(circle at 50% calc(var(--h)*.65),var(--c) calc(var(--h)*.65 - .5px),transparent calc(var(--h)*.65)) 0 0/var(--h) 100% repeat-x}
+.waves::after{content:"";position:absolute;inset:calc(var(--h)*.29) 0 0;background:var(--c)}
+.behind{--h:calc(46px*var(--s));--y:calc(20px*var(--s));--c:var(--back);--t:3.6s}
+.before{--h:calc(62px*var(--s));--y:calc(35px*var(--s));--c:var(--front);--t:2.6s}
+
+.drift{position:absolute;left:0;top:calc(14px*var(--s));width:100%;animation:drift 9s ease-in-out infinite alternate}
+.swimmer{position:absolute;left:0;top:0;width:100px;height:34px;transform-origin:0 0;transform:scale(var(--s))}
+.bob{position:absolute;inset:0;animation:bob 1.7s ease-in-out infinite alternate}
+.bob *{position:absolute}
+.legs{left:10px;top:18px;width:34px;height:7px;border-radius:4px;background:var(--skin)}
+.back{left:36px;top:11px;width:40px;height:16px;border-radius:10px 9px 8px 8px;background:var(--skin);overflow:hidden}
+.suit{left:0;top:0;width:21px;height:100%;background:#C8443B}
+.head{left:74px;top:5px;width:19px;height:19px;border-radius:50%;background:var(--skin);overflow:hidden}
+.cap{left:-2px;top:-3px;width:18px;height:14px;border-radius:7px;background:#FFD166;transform:rotate(-18deg)}
+.goggles{left:12px;top:9px;width:7px;height:5px;border-radius:2px;background:#14263F}
+.arm{left:68px;top:12px;width:18px;height:7px;border-radius:3.5px;background:var(--skin);transform-origin:3px 3.5px;animation:stroke 1.7s linear infinite}
+.arm.far{animation-delay:-.85s}
+.arm i{left:13px;top:0;width:19px;height:6px;border-radius:3px;background:var(--skin);transform-origin:3px 3px;transform:rotate(38deg)}
+.spray{top:13px;left:4px;width:8px;height:8px;border-radius:50%;background:#fff;opacity:0;animation:spray .85s linear infinite}
+.spray.b{left:0;animation-delay:-.3s}.spray.c{left:8px;animation-delay:-.6s}
+.rope{left:-20px;top:21px;width:34px;height:1.5px;background:rgba(255,255,255,.7)}
+.float{left:-44px;top:8px;width:26px;height:22px;border-radius:11px;background:#FFD166}
+.float i{left:6px;top:4px;width:14px;height:7px;border-radius:4px;background:rgba(255,255,255,.9)}
+.float b{left:0;right:0;top:13px;height:2px;background:rgba(20,38,63,.25)}
+.halo{left:-67px;top:-17px;width:72px;height:72px;border-radius:50%;background:radial-gradient(circle,rgba(255,209,102,.6) 0 30%,rgba(255,209,102,.28) 31% 100%);animation:breathe 2.6s ease-in-out infinite alternate}
+
+.pass{position:absolute;left:0;top:calc(11px*var(--s));width:100%;animation:pass 16s -3s linear infinite}
+.buoy{position:absolute;left:0;top:0;width:calc(16px*var(--s));height:calc(30px*var(--s));border-radius:calc(7px*var(--s));background:linear-gradient(#F2793A 0 30%,#fff 30% 47%,#F2793A 47%);animation:tilt 1.4s ease-in-out infinite alternate}
+
+@keyframes roll{to{transform:translateX(var(--h))}}
+@keyframes drift{from{transform:translateX(30%)}to{transform:translateX(48%)}}
+@keyframes bob{from{transform:translateY(-2px) rotate(-3deg)}to{transform:translateY(2px) rotate(3deg)}}
+@keyframes stroke{to{transform:rotate(360deg)}}
+@keyframes spray{25%{opacity:.95}to{opacity:0;transform:translate(-14px,-9px) scale(.6)}}
+@keyframes breathe{from{transform:scale(.9)}to{transform:scale(1.15)}}
+@keyframes pass{from{transform:translateX(105%)}to{transform:translateX(-20%)}}
+@keyframes tilt{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes glow{from{box-shadow:0 0 0 8px rgba(255,215,94,.3)}to{box-shadow:0 0 0 14px rgba(255,215,94,.22)}}
+@keyframes twinkle{from{opacity:.25}to{opacity:1}}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}}
+@keyframes pop{from{opacity:0;transform:scale(.4)}}
+@keyframes draw{from{stroke-dashoffset:80}}
+.night .sun{animation:none}
+@media(min-width:700px){:root{--s:2.6}}
+@media(max-height:640px){:root{--s:1.3}main{padding-top:18px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}.drift{transform:translateX(36%)}.pass{transform:translateX(82%)}.arm{transform:rotate(-35deg)}.arm.far{transform:rotate(150deg)}}
+</style>
+</head>
+<body>
+<div class="page">
+<div aria-hidden="true">
+<div class="sun"></div>
+<i class="star" style="left:12%;top:90px"></i><i class="star" style="left:30%;top:44px;animation-delay:-1s"></i><i class="star" style="left:46%;top:84px;animation-delay:-2s"></i><i class="star" style="left:63%;top:36px;animation-delay:-.5s"></i><i class="star" style="left:71%;top:118px;animation-delay:-1.6s"></i><i class="star" style="left:5%;top:180px;animation-delay:-2.2s"></i><i class="star" style="left:94%;top:170px;animation-delay:-.8s"></i>
+</div>
+<p class="name">Swimhood</p>
+<main>
+<div class="card">
+<svg class="tick" viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="42"/>
+<path class="only-confirmed" d="M25 43l12 12 23-25"/><path class="only-failed" d="M42 23v23M42 60v.5"/><path class="only-welcome" d="M18 47q8-9 16 0t16 0 16 0"/></svg>
+<div class="only-confirmed">
+<h1>Your email is confirmed!</h1>
+<p>Welcome to Swimhood. Open the app on your iPhone and log in. See you in the water!</p>
+</div>
+<div class="only-failed">
+<h1>This link doesn’t work anymore</h1>
+<p>It may be too old, or already used. Your email could be confirmed already, so first try to log in to the app.</p>
+<p>If the app asks you to confirm your email, you can get a new link there.</p>
+</div>
+<div class="only-welcome">
+<h1>Welcome to Swimhood</h1>
+<p>The app for people who swim in pools and open water.</p>
+</div>
+<a class="button" href="swimmingdemo:///">Open Swimhood</a>
+<p class="help">Need help? <a href="index.html">Get help</a></p>
+</div>
+</main>
+<div class="sea" aria-hidden="true">
+<div class="waves behind"></div>
+<div class="pass"><div class="buoy"></div></div>
+<div class="drift"><div class="swimmer"><div class="bob">
+<div class="halo"></div><div class="rope"></div><div class="float"><i></i><b></b></div>
+<div class="spray"></div><div class="spray b"></div><div class="spray c"></div>
+<div class="arm far"><i></i></div><div class="legs"></div><div class="back"><div class="suit"></div></div>
+<div class="head"><div class="cap"></div><div class="goggles"></div></div>
+<div class="arm"><i></i></div>
+</div></div></div>
+<div class="waves before"></div>
+</div>
+</div>
+<script>
+// The button only works where the app can be
+if (/iPhone|iPad/.test(navigator.userAgent) || (/Mac/.test(navigator.userAgent) && navigator.maxTouchPoints > 1))
+  document.documentElement.classList.add("ios");
+document.title = document.documentElement.classList.contains("confirmed") ? "Email confirmed · Swimhood"
+  : document.documentElement.classList.contains("failed") ? "Link expired · Swimhood" : "Swimhood";
+</script>
+</body>
+</html>
